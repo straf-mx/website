@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
 export function StrafLogo({
@@ -8,31 +9,13 @@ export function StrafLogo({
   light?: boolean
 }) {
   return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <span
-        aria-hidden="true"
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-brand"
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-          {/* flow lines */}
-          <path
-            d="M3 8h7M3 16h11"
-            stroke="#00AEEF"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <circle cx="14" cy="8" r="2.4" fill="#00AEEF" />
-          <circle cx="18" cy="16" r="2.4" fill="#22C55E" />
-        </svg>
-      </span>
-      <span
-        className={cn(
-          'font-heading text-xl font-bold tracking-tight',
-          light ? 'text-white' : 'text-brand',
-        )}
-      >
-        STRAF
-      </span>
-    </span>
+    <Image
+      src={light ? '/images/straf-logo-white.png' : '/images/straf-logo.png'}
+      alt="STRAF — Smart School Traffic"
+      width={1600}
+      height={470}
+      priority
+      className={cn('h-9 w-auto', className)}
+    />
   )
 }
