@@ -1,10 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { ArrowRight, CheckCircle2, Phone } from 'lucide-react'
+import { useActionState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Phone } from 'lucide-react'
+import { sendDemoRequest, type DemoRequestState } from '@/app/actions/send-demo-request'
+
+const initialState: DemoRequestState = { success: false, error: null }
 
 export function CTA() {
-  const [submitted, setSubmitted] = useState(false)
+  const [state, formAction] = useActionState(sendDemoRequest, initialState)
+  const submitted = state.success
 
   return (
     <section id="demo" className="bg-brand py-20 lg:py-28">
@@ -46,13 +51,7 @@ export function CTA() {
                   </p>
                 </div>
               ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    setSubmitted(true)
-                  }}
-                  className="space-y-4"
-                >
+                <form action={formAction} className="space-y-4">
                   <h3 className="font-heading text-lg font-semibold text-white">
                     Solicitar demo
                   </h3>
@@ -67,13 +66,13 @@ export function CTA() {
                     placeholder="correo@colegio.mx"
                   />
                   <Field label="Teléfono" name="telefono" type="tel" placeholder="614 000 0000" />
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-accent-blue/25 transition-all hover:-translate-y-0.5 hover:bg-[#0098d1]"
-                  >
-                    Solicitar demo
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+                  {state.error ? (
+                    <p className="flex items-center gap-2 text-sm text-warning" role="alert">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      {state.error}
+                    </p>
+                  ) : null}
+                  <SubmitButton />
                   <p className="text-center text-xs text-white/45">
                     Sin compromiso · Respuesta en menos de 24 horas
                   </p>
@@ -84,6 +83,29 @@ export function CTA() {
         </div>
       </div>
     </section>
+  )
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-accent-blue/25 transition-all hover:-translate-y-0.5 hover:bg-[#0098d1] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+    >
+      {pending ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Enviando...
+        </>
+      ) : (
+        <>
+          Solicitar demo
+          <ArrowRight className="h-4 w-4" />
+        </>
+      )}
+    </button>
   )
 }
 
